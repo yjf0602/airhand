@@ -23,6 +23,7 @@
 
 mod clock;
 mod cursor;
+pub mod lan;
 pub mod pairing;
 pub mod queue;
 pub mod session;
@@ -58,7 +59,7 @@ pub use pairing::{Paired, Pairing, PairingState, PairingStore};
 pub use queue::{Encoded, Outbox, SendError};
 pub use session::{
     Acks, Either, Flows, MicSink, PEER_TIMEOUT, Platform, Request, Senders, Start, resolve_view,
-    serve,
+    serve, serve_lan,
 };
 pub use streams::{Admitted, ControllerReceiver, HostStreams, Writer};
 pub use terminal::{Pty, PtyControl, SessionTerms, Shells, SpawnError, TermHost};
