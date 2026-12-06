@@ -8,7 +8,12 @@ use std::time::Duration;
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let addr: std::net::SocketAddr = args.get(1).cloned().unwrap_or("127.0.0.1:4900".into()).parse().unwrap();
+    let addr: std::net::SocketAddr = args
+        .get(1)
+        .cloned()
+        .unwrap_or("127.0.0.1:4900".into())
+        .parse()
+        .unwrap();
     let account = args.get(2).cloned().unwrap_or("admin".into());
     let password = args.get(3).cloned().unwrap_or("admin".into());
 
@@ -22,7 +27,11 @@ async fn main() {
         false,
     );
     let endpoint = airhand_link::controller::lan::endpoint().unwrap();
-    let est = match airhand_link::controller::lan::connect(&endpoint, addr, &account, &password, &me, &intro).await {
+    let est = match airhand_link::controller::lan::connect(
+        &endpoint, addr, &account, &password, &me, &intro,
+    )
+    .await
+    {
         Ok(e) => e,
         Err(e) => {
             eprintln!("connect failed: {e:#}");

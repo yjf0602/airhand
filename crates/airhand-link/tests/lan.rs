@@ -5,13 +5,11 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 
+use airhand_link::controller::FromHost;
 use airhand_link::host::lan::LanHub;
+use airhand_link::host::{Acks, Admitted, MicSink, Platform, Request, Senders, Start, serve_lan};
 use airhand_link::lan::{Limiter, psk};
 use airhand_link::secure::{Gate, Identity, PairingAttempt, controller_intro};
-use airhand_link::host::{
-    Acks, Admitted, MicSink, Platform, Request, Senders, Start, serve_lan,
-};
-use airhand_link::controller::FromHost;
 use airhand_proto::handshake::PublicKey;
 use airhand_proto::media::{self, VideoHeader};
 use airhand_proto::session::{Codec, QualitySettings, StreamView};
@@ -100,14 +98,7 @@ async fn spawn_host(
             let fut = async move {
                 // 会话一开始就结束：这里只验证端到端握手，不跑画面。
                 // 把 serve_lan 的结果原样返回：认证失败（密码错）时 LanHub 据此记限流失败
-                serve_lan(
-                    conn,
-                    &*gate,
-                    2,
-                    2,
-                    |_: &Admitted, _: Senders| Stub,
-                )
-                .await
+                serve_lan(conn, &*gate, 2, 2, |_: &Admitted, _: Senders| Stub).await
             };
             Box::pin(fut) as std::pin::Pin<Box<dyn std::future::Future<Output = Result<()>> + Send>>
         })
@@ -142,7 +133,9 @@ async fn correct_password_establishes_a_session() {
     let gate = Arc::new(LanGate::new("admin", "admin"));
     let (addr, _accept) = spawn_host(limiter, gate).await;
 
-    let est = dial(addr, "admin", "admin").await.expect("auth should succeed");
+    let est = dial(addr, "admin", "admin")
+        .await
+        .expect("auth should succeed");
     assert_eq!(est.session_id, 1);
     assert!(!est.safety.is_empty());
 }
@@ -252,15 +245,11 @@ async fn spawn_host_with_video(
         Arc::new(move |conn| {
             let gate = gate.clone();
             let fut = async move {
-                serve_lan(
-                    conn,
-                    &*gate,
-                    2,
-                    2,
-                    |_: &Admitted, senders: Senders| SendVideo {
+                serve_lan(conn, &*gate, 2, 2, |_: &Admitted, senders: Senders| {
+                    SendVideo {
                         video: senders.video.first().cloned(),
-                    },
-                )
+                    }
+                })
                 .await
             };
             Box::pin(fut) as std::pin::Pin<Box<dyn std::future::Future<Output = Result<()>> + Send>>
@@ -277,7 +266,9 @@ async fn video_frames_reach_the_controller() {
     let gate = Arc::new(LanGate::new("admin", "admin"));
     let (addr, _accept) = spawn_host_with_video(limiter, gate).await;
 
-    let est = dial(addr, "admin", "admin").await.expect("auth should succeed");
+    let est = dial(addr, "admin", "admin")
+        .await
+        .expect("auth should succeed");
     let mut recv = est.receiver;
 
     // 先读到 Hello（会话开始时被控端必发），再等画面帧

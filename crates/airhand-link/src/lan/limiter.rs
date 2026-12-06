@@ -104,10 +104,7 @@ impl Limiter {
     /// 清理过期条目（可定时调用，避免无限增长）
     pub fn prune(&self, now: Instant) {
         let mut state = self.state.lock().unwrap();
-        state.retain(|_, e| {
-            e.cooldown_until
-                .is_none_or(|until| now < until)
-        });
+        state.retain(|_, e| e.cooldown_until.is_none_or(|until| now < until));
     }
 }
 

@@ -1658,9 +1658,7 @@ mod tests {
         let mut c_send = c.secured.bulk.sealer;
         let mut h_recv = h.secured.bulk.opener;
         let mut frame = framing::encode_with_spare(
-            &airhand_proto::session::ControllerMsg::Clipboard {
-                text: "hi".into(),
-            },
+            &airhand_proto::session::ControllerMsg::Clipboard { text: "hi".into() },
             SEAL_OVERHEAD,
         );
         c_send.seal_frame(&mut frame).unwrap();

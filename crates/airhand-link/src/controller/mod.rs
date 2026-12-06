@@ -610,9 +610,16 @@ impl ControllerService {
             opts.view,
             opts.privacy,
         );
-        let link = lan::connect(&endpoint, addr, account, password, &self.inner.identity, &intro)
-            .await
-            .map_err(|e| Problem::from_error(e, |_| Problem::LanAuthFailed))?;
+        let link = lan::connect(
+            &endpoint,
+            addr,
+            account,
+            password,
+            &self.inner.identity,
+            &intro,
+        )
+        .await
+        .map_err(|e| Problem::from_error(e, |_| Problem::LanAuthFailed))?;
         // 直连：局域网直连本身就是唯一的路，不需要（也没有服务器给的 observed 地址）再打洞
         self.finish_session(
             link,

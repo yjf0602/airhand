@@ -60,16 +60,13 @@ pub async fn connect(
 ) -> Result<Established> {
     let cert = Cert::generate()?;
     let config = tls::client_config_lan(&cert)?;
-    let conn = tokio::time::timeout(
-        CONNECT_TIMEOUT,
-        async {
-            endpoint
-                .connect_with(config, addr, SERVER_NAME)
-                .map_err(anyhow::Error::from)?
-                .await
-                .map_err(anyhow::Error::from)
-        },
-    )
+    let conn = tokio::time::timeout(CONNECT_TIMEOUT, async {
+        endpoint
+            .connect_with(config, addr, SERVER_NAME)
+            .map_err(anyhow::Error::from)?
+            .await
+            .map_err(anyhow::Error::from)
+    })
     .await
     .context("timed out connecting the LAN host")??;
     establish(&conn, account, password, me, intro).await

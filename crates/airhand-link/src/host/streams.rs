@@ -42,9 +42,7 @@ use crate::files::Files;
 use crate::lanes::{Inbox, Registration, Via, first_stream, open_lane};
 use crate::merge::Merge;
 use crate::paths::{DatagramSender, Paths};
-use crate::secure::{
-    self, Admission, Gate, Opener, Responded, ResponderParams, STEP_TIMEOUT,
-};
+use crate::secure::{self, Admission, Gate, Opener, Responded, ResponderParams, STEP_TIMEOUT};
 use crate::tasks::OwnedTask;
 use crate::transport::{next_msg, open_datagram};
 use airhand_proto::files::FileMsg;

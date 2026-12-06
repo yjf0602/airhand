@@ -705,8 +705,10 @@ impl Console {
                 let addr = match addr.parse::<std::net::SocketAddr>() {
                     Ok(a) => a,
                     Err(e) => {
-                        self.out
-                            .reply(req.id, Err(Problem::failed(format!("invalid address: {e}"))));
+                        self.out.reply(
+                            req.id,
+                            Err(Problem::failed(format!("invalid address: {e}"))),
+                        );
                         return;
                     }
                 };

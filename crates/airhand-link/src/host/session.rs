@@ -26,8 +26,8 @@ use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
-use airhand_proto::session::{ByeReason, HostMsg, InputEvent, QualitySettings, StreamView};
 use airhand_proto::SessionLane;
+use airhand_proto::session::{ByeReason, HostMsg, InputEvent, QualitySettings, StreamView};
 use anyhow::{Context, Result, bail};
 use bytes::Bytes;
 use tokio::sync::{mpsc, watch};

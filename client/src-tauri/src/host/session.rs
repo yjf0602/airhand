@@ -226,7 +226,7 @@ pub async fn run_lan(conn: quinn::Connection, ip: std::net::IpAddr, gate: Arc<De
         VIDEO_QUEUE,
         audio::QUEUE,
         |admitted, senders| {
-            let mut desktop = Desktop::new(session_id, senders, slot);
+            let mut desktop = Desktop::new(session_id, senders, slot, admitted.key);
             desktop.identity = Some((gate.clone(), ip, admitted.clone()));
             desktop
         },
